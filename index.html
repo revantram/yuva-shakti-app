@@ -5085,7 +5085,7 @@
             <span style="font-weight:800; color:#1e3a8a;" data-i18n="app_info_title">डेवलपर ऑप्शन एवं अपडेट</span>
           </span>
           <span class="ios-value-badge ios-value-blue" style="font-size:11.5px; padding:3px 10px; font-weight:800; border-radius:12px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">
-            APK v5.5.41
+            APK v5.5.42
           </span>
         </div>
         <div style="font-size:12.5px; color:var(--text-muted); display:flex; flex-direction:column; gap:9px; margin-top:6px;">
@@ -5105,14 +5105,14 @@
               <a href="tel:+918696663615" style="color:#16a34a; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
                 <i class="fa-solid fa-phone"></i> +91 8696663615
               </a>
-              <a href="https://wa.me/918696663615" target="_blank" style="color:#16a34a; font-size:14px; text-decoration:none;" title="व्हाट्सएप पर संपर्क करें">
+              <a href="javascript:void(0)" onclick="openWhatsAppUrl('https://wa.me/918696663615');" style="color:#16a34a; font-size:14px; text-decoration:none;" title="व्हाट्सएप पर संपर्क करें">
                 <i class="fa-brands fa-whatsapp"></i>
               </a>
             </div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(0,0,0,0.05); padding-bottom:6px;">
             <span>एपीके संस्करण (APK Version):</span>
-            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.41 (बिल्ड कोड: 591)</span>
+            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.42 (बिल्ड कोड: 592)</span>
           </div>
           <div id="developerCardCloudDbRow" style="display:none; justify-content:space-between; align-items:center;">
             <span>क्लाउड डेटाबेस:</span>
@@ -5653,7 +5653,7 @@
       </div>
 
       <div style="display:flex; flex-direction:column; gap:9px;">
-        <a id="guestWhatsAppAdminLink" href="https://wa.me/918696663615?text=नमस्ते%20एडमिन%20जी,%20मैंने%20युवा%20शक्ति%20ऐप%20पर%20रजिस्टर%20किया%20है।%20कृपया%20मेरी%20प्रोफाइल%20स्वीकृत%20करें।" target="_blank" class="btn-main" style="background:linear-gradient(135deg, #25d366, #16a34a); border-radius:14px; text-decoration:none; padding:12px; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px;">
+        <a id="guestWhatsAppAdminLink" href="javascript:void(0)" onclick="openWhatsAppUrl('https://wa.me/918696663615?text=नमस्ते%20एडमिन%20जी,%20मैंने%20युवा%20शक्ति%20ऐप%20पर%20रजिस्टर%20किया%20है।%20कृपया%20मेरी%20प्रोफाइल%20स्वीकृत%20करें।');" class="btn-main" style="background:linear-gradient(135deg, #25d366, #16a34a); border-radius:14px; text-decoration:none; padding:12px; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px;">
           <i class="fa-brands fa-whatsapp" style="font-size:18px;"></i> एडमिन से व्हाट्सएप पर संपर्क करें
         </a>
         <button onclick="refreshGuestApprovalStatus()" class="btn-main" style="background:linear-gradient(135deg, #1e40af, #2563eb); border-radius:14px; padding:11px; font-size:12.5px; font-weight:700;">
@@ -5925,7 +5925,7 @@
       </div>
       
       <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px; padding:12px; margin-bottom:12px;">
-        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.41 (बिल्ड कोड: 591)</div>
+        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.42 (बिल्ड कोड: 592)</div>
         <div style="font-size:11.5px; color:#3b82f6;" id="updateModalDate">नवीनतम आधिकारिक रिलीज</div>
       </div>
 
@@ -8185,8 +8185,8 @@
   <!-- Firebase & Application Logic -->
   <script>
     // 1. Application Metadata & Update Configuration
-    let APP_VERSION = "5.5.41";
-    let APP_BUILD_CODE = "591";
+    let APP_VERSION = "5.5.42";
+    let APP_BUILD_CODE = "592";
     try {
       if (window.AndroidApp && typeof window.AndroidApp.getAppVersionName === "function") {
         const nativeVer = window.AndroidApp.getAppVersionName();
@@ -13932,6 +13932,59 @@
       } catch (e) {}
     }
 
+    function openMemberWhatsApp(phoneOrWa) {
+      if (!phoneOrWa) {
+        if (typeof showToast === "function") showToast("व्हाट्सएप नंबर दर्ज नहीं है", "warning");
+        return;
+      }
+      const clean = String(phoneOrWa).replace(/\D/g, "");
+      const full = clean.startsWith("91") ? clean : ("91" + clean);
+      const url = `https://wa.me/${full}`;
+      if (window.AndroidApp && typeof window.AndroidApp.openWhatsApp === "function") {
+        window.AndroidApp.openWhatsApp(url);
+        return;
+      }
+      if (typeof openWhatsAppUrl === "function") {
+        openWhatsAppUrl(url);
+        return;
+      }
+      window.open(url, "_blank");
+    }
+    window.openMemberWhatsApp = openMemberWhatsApp;
+
+    function openMemberInstagram(instaHandleOrUrl) {
+      if (!instaHandleOrUrl) {
+        if (typeof showToast === "function") showToast("इंस्टाग्राम आईडी दर्ज नहीं है", "warning");
+        return;
+      }
+      let handle = String(instaHandleOrUrl).trim().replace(/^@/, "");
+      if (window.AndroidApp && typeof window.AndroidApp.openInstagram === "function") {
+        window.AndroidApp.openInstagram(handle);
+        return;
+      }
+      let url = handle.startsWith("http://") || handle.startsWith("https://") ? handle : `https://instagram.com/${handle}`;
+      if (window.AndroidApp && typeof window.AndroidApp.openExternalUrl === "function") {
+        window.AndroidApp.openExternalUrl(url);
+        return;
+      }
+      window.open(url, "_blank");
+    }
+    window.openMemberInstagram = openMemberInstagram;
+
+    function dialMemberPhone(phone) {
+      if (!phone) {
+        if (typeof showToast === "function") showToast("फ़ोन नंबर दर्ज नहीं है", "warning");
+        return;
+      }
+      const clean = String(phone).replace(/\D/g, "");
+      if (window.AndroidApp && typeof window.AndroidApp.dialPhone === "function") {
+        window.AndroidApp.dialPhone(clean);
+        return;
+      }
+      window.location.href = `tel:${clean}`;
+    }
+    window.dialMemberPhone = dialMemberPhone;
+
     function openMemberProfileModal(memberId) {
       const m = membersList.find(x => x.id === memberId);
       if (!m) return;
@@ -13995,21 +14048,22 @@
 
       const cleanPhone = (m.phone || '').replace(/\D/g, '');
       const cleanWA = (m.whatsapp || m.phone || '').replace(/\D/g, '');
+      const safeInsta = (m.instagram || '').replace(/['"\\]/g, '').trim();
 
       const actionsDiv = document.getElementById("profileModalActions");
       actionsDiv.innerHTML = `
-        <a href="tel:${cleanPhone}" class="btn-act act-call">
+        <button type="button" onclick="dialMemberPhone('${cleanPhone}')" class="btn-act act-call" style="border:none; cursor:pointer; font-family:inherit;">
           <i class="fa-solid fa-phone"></i> ${currentLang === 'en' ? 'Call' : 'कॉल'}
-        </a>
-        <a href="https://wa.me/${cleanWA.startsWith('91') ? cleanWA : '91' + cleanWA}" target="_blank" class="btn-act act-wa">
+        </button>
+        <button type="button" onclick="openMemberWhatsApp('${cleanWA}')" class="btn-act act-wa" style="border:none; cursor:pointer; font-family:inherit;">
           <i class="fa-brands fa-whatsapp"></i> ${currentLang === 'en' ? 'WhatsApp' : 'व्हाट्सएप'}
-        </a>
-        ${m.instagram ? `
-          <a href="https://instagram.com/${m.instagram.replace('@','')}" target="_blank" class="btn-act act-insta">
+        </button>
+        ${safeInsta ? `
+          <button type="button" onclick="openMemberInstagram('${safeInsta}')" class="btn-act act-insta" style="border:none; cursor:pointer; font-family:inherit;">
             <i class="fa-brands fa-instagram"></i> ${currentLang === 'en' ? 'Instagram' : 'इंस्टाग्राम'}
-          </a>
+          </button>
         ` : `
-          <button disabled class="btn-act" style="background:#cbd5e1; cursor:not-allowed;">
+          <button disabled class="btn-act" style="background:#cbd5e1; cursor:not-allowed; border:none; font-family:inherit;">
             <i class="fa-brands fa-instagram"></i> ${currentLang === 'en' ? 'Instagram' : 'इंस्टाग्राम'}
           </button>
         `}

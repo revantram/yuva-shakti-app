@@ -27,6 +27,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
 import android.widget.Toast;
 import android.util.Base64;
 import android.graphics.Canvas;
@@ -63,7 +64,7 @@ public class MainActivity extends Activity {
             try {
                 return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
             } catch (Exception e) {
-                return "5.5.41";
+                return "5.5.42";
             }
         }
 
@@ -76,7 +77,7 @@ public class MainActivity extends Activity {
                     return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
                 }
             } catch (Exception e) {
-                return 591;
+                return 592;
             }
         }
 
@@ -129,10 +130,75 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void openWhatsApp(String url) {
             try {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                if (url == null || url.trim().isEmpty()) return;
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(intent);
             } catch (Exception e) {
+                try {
+                    if (url.startsWith("whatsapp://")) {
+                        Uri uri = Uri.parse(url);
+                        String phone = uri.getQueryParameter("phone");
+                        String text = uri.getQueryParameter("text");
+                        if (phone != null && !phone.isEmpty()) {
+                            String webUrl = "https://wa.me/" + phone + (text != null && !text.isEmpty() ? "?text=" + Uri.encode(text) : "");
+                            Intent webIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(webUrl));
+                            webIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(webIntent);
+                            return;
+                        }
+                    }
+                } catch (Exception ignored) {}
                 Toast.makeText(MainActivity.this, "व्हाट्सएप उपलब्ध नहीं है", Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        @JavascriptInterface
+        public void openInstagram(String usernameOrUrl) {
+            if (usernameOrUrl == null || usernameOrUrl.trim().isEmpty()) return;
+            String raw = usernameOrUrl.trim().replace("@", "");
+            String url = raw.startsWith("http://") || raw.startsWith("https://") ? raw : "https://instagram.com/" + raw;
+            try {
+                Intent instaIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                instaIntent.setPackage("com.instagram.android");
+                instaIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                if (getPackageManager().resolveActivity(instaIntent, 0) != null) {
+                    startActivity(instaIntent);
+                    return;
+                }
+            } catch (Exception ignored) {}
+
+            try {
+                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                browserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(browserIntent);
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "इंस्टाग्राम खोलने में असमर्थ", Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        @JavascriptInterface
+        public void dialPhone(String phoneNumber) {
+            if (phoneNumber == null || phoneNumber.trim().isEmpty()) return;
+            try {
+                String clean = phoneNumber.replaceAll("[^0-9+]", "");
+                Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + clean));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "कॉल करने में असमर्थ", Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        @JavascriptInterface
+        public void openExternalUrl(String url) {
+            if (url == null || url.trim().isEmpty()) return;
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "लिंक खोलने में असमर्थ", Toast.LENGTH_SHORT).show();
             }
         }
 
@@ -282,8 +348,7 @@ public class MainActivity extends Activity {
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, android.os.Message resultMsg) {
                 WebView.HitTestResult result = view.getHitTestResult();
                 String data = result != null ? result.getExtra() : null;
-                if (data != null && (data.endsWith(".apk") || data.contains("/releases/download/"))) {
-                    downloadAndInstallApk(data);
+                if (data != null && handleExternalSchemeOrUrl(view, data)) {
                     return false;
                 }
 
@@ -316,6 +381,22 @@ public class MainActivity extends Activity {
                     popupWebView.setWebViewClient(new WebViewClient() {
                         @Override
                         public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                            if (handleExternalSchemeOrUrl(view, url)) {
+                                if (popupDialog.isShowing()) popupDialog.dismiss();
+                                return true;
+                            }
+                            return false;
+                        }
+
+                        @Override
+                        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                            if (request != null && request.getUrl() != null) {
+                                String url = request.getUrl().toString();
+                                if (handleExternalSchemeOrUrl(view, url)) {
+                                    if (popupDialog.isShowing()) popupDialog.dismiss();
+                                    return true;
+                                }
+                            }
                             return false;
                         }
                     });
@@ -360,100 +441,166 @@ public class MainActivity extends Activity {
         mWebView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (url == null) return false;
-
-                // Handle PhonePe & UPI payments
-                if (url.startsWith("upi://") || url.startsWith("phonepe://")) {
-                    try {
-                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                        startActivity(intent);
-                        return true;
-                    } catch (Exception e) {
-                        Toast.makeText(MainActivity.this, "PhonePe / UPI ऐप नहीं मिला", Toast.LENGTH_SHORT).show();
-                        return true;
-                    }
-                }
-
-                // Handle intent:// schemes
-                if (url.startsWith("intent://")) {
-                    try {
-                        Intent intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
-                        if (intent != null) {
-                            if (getPackageManager().resolveActivity(intent, 0) != null) {
-                                startActivity(intent);
-                                return true;
-                            }
-                            String fallbackUrl = intent.getStringExtra("browser_fallback_url");
-                            if (fallbackUrl != null) {
-                                view.loadUrl(fallbackUrl);
-                                return true;
-                            }
-                        }
-                    } catch (Exception e) {
-                        Toast.makeText(MainActivity.this, "ऐप खोलने में असमर्थ", Toast.LENGTH_SHORT).show();
-                        return true;
-                    }
-                }
-
-                // Handle APK downloads directly
-                if (url.endsWith(".apk") || url.contains("/releases/download/")) {
-                    downloadAndInstallApk(url);
-                    return true;
-                }
-
-                // Handle telephone calls
-                if (url.startsWith("tel:")) {
-                    try {
-                        Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse(url));
-                        startActivity(intent);
-                        return true;
-                    } catch (Exception e) {
-                        Toast.makeText(MainActivity.this, "कॉल करने में असमर्थ", Toast.LENGTH_SHORT).show();
-                        return true;
-                    }
-                }
-
-                // Handle WhatsApp links & group invites
-                if (url.contains("chat.whatsapp.com") || url.contains("wa.me") || url.contains("api.whatsapp.com") || url.contains("whatsapp://")) {
-                    try {
-                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                        startActivity(intent);
-                        return true;
-                    } catch (Exception e) {
-                        Toast.makeText(MainActivity.this, "व्हाट्सएप उपलब्ध नहीं है", Toast.LENGTH_SHORT).show();
-                        return true;
-                    }
-                }
-
-                // Handle Instagram links
-                if (url.contains("instagram.com")) {
-                    try {
-                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                        startActivity(intent);
-                        return true;
-                    } catch (Exception e) {
-                        Toast.makeText(MainActivity.this, "इंस्टाग्राम खोलने में असमर्थ", Toast.LENGTH_SHORT).show();
-                        return true;
-                    }
-                }
-
-                // Normal internal web navigation
+                if (handleExternalSchemeOrUrl(view, url)) return true;
                 if (url.startsWith("file:") || url.startsWith("http:") || url.startsWith("https:")) {
                     return false;
                 }
+                return true;
+            }
 
-                try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                    startActivity(intent);
-                    return true;
-                } catch (Exception e) {
-                    return false;
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (request != null && request.getUrl() != null) {
+                    String url = request.getUrl().toString();
+                    if (handleExternalSchemeOrUrl(view, url)) return true;
+                    if (url.startsWith("file:") || url.startsWith("http:") || url.startsWith("https:")) {
+                        return false;
+                    }
                 }
+                return true;
             }
         });
 
         // Load the local HTML file from assets
         mWebView.loadUrl("file:///android_asset/index.html");
+    }
+
+    public boolean handleExternalSchemeOrUrl(WebView view, String url) {
+        if (url == null || url.trim().isEmpty()) return false;
+        url = url.trim();
+
+        // 1. WhatsApp links & schemes (whatsapp://, wa.me, api.whatsapp.com, chat.whatsapp.com)
+        if (url.startsWith("whatsapp://") || url.contains("wa.me") || url.contains("api.whatsapp.com") || url.contains("chat.whatsapp.com")) {
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+                return true;
+            } catch (Exception e) {
+                if (url.startsWith("whatsapp://")) {
+                    try {
+                        Uri uri = Uri.parse(url);
+                        String phone = uri.getQueryParameter("phone");
+                        String text = uri.getQueryParameter("text");
+                        if (phone != null && !phone.isEmpty()) {
+                            String webUrl = "https://wa.me/" + phone + (text != null && !text.isEmpty() ? "?text=" + Uri.encode(text) : "");
+                            Intent webIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(webUrl));
+                            webIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(webIntent);
+                            return true;
+                        }
+                    } catch (Exception ignored) {}
+                }
+                Toast.makeText(MainActivity.this, "व्हाट्सएप उपलब्ध नहीं है", Toast.LENGTH_SHORT).show();
+                return true;
+            }
+        }
+
+        // 2. Instagram links & schemes (instagram://, instagram.com)
+        if (url.startsWith("instagram://") || url.contains("instagram.com")) {
+            try {
+                Intent instaIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                instaIntent.setPackage("com.instagram.android");
+                instaIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                if (getPackageManager().resolveActivity(instaIntent, 0) != null) {
+                    startActivity(instaIntent);
+                    return true;
+                }
+            } catch (Exception ignored) {}
+
+            try {
+                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                browserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(browserIntent);
+                return true;
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "इंस्टाग्राम खोलने में असमर्थ", Toast.LENGTH_SHORT).show();
+                return true;
+            }
+        }
+
+        // 3. PhonePe & UPI payments
+        if (url.startsWith("upi://") || url.startsWith("phonepe://") || url.startsWith("paytmmp://")) {
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+                return true;
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "UPI भुगतान ऐप नहीं मिला", Toast.LENGTH_SHORT).show();
+                return true;
+            }
+        }
+
+        // 4. intent:// schemes
+        if (url.startsWith("intent://")) {
+            try {
+                Intent intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+                if (intent != null) {
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    if (getPackageManager().resolveActivity(intent, 0) != null) {
+                        startActivity(intent);
+                        return true;
+                    }
+                    String fallbackUrl = intent.getStringExtra("browser_fallback_url");
+                    if (fallbackUrl != null) {
+                        Intent fallbackIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(fallbackUrl));
+                        fallbackIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(fallbackIntent);
+                        return true;
+                    }
+                }
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "ऐप खोलने में असमर्थ", Toast.LENGTH_SHORT).show();
+                return true;
+            }
+        }
+
+        // 5. Telephone calls
+        if (url.startsWith("tel:")) {
+            try {
+                Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse(url));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+                return true;
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "कॉल करने में असमर्थ", Toast.LENGTH_SHORT).show();
+                return true;
+            }
+        }
+
+        // 6. Email (mailto:)
+        if (url.startsWith("mailto:")) {
+            try {
+                Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse(url));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+                return true;
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "ईमेल ऐप उपलब्ध नहीं है", Toast.LENGTH_SHORT).show();
+                return true;
+            }
+        }
+
+        // 7. APK downloads
+        if (url.endsWith(".apk") || url.contains("/releases/download/")) {
+            downloadAndInstallApk(url);
+            return true;
+        }
+
+        // 8. Non-standard web schemes (avoid net::ERR_UNKNOWN_URL_SCHEME)
+        if (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("file://") && !url.startsWith("data:") && !url.startsWith("javascript:") && !url.startsWith("about:")) {
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+                return true;
+            } catch (Exception ignored) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override
