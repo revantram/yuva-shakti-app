@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application'
+    id 'com.google.gms.google-services'
 }
 
 import java.util.Properties
@@ -26,8 +27,8 @@ android {
         applicationId "com.yuvashaktigroup.app"
         minSdk 24
         targetSdk 34
-        versionCode 592
-        versionName "5.5.42"
+        versionCode 593
+        versionName "5.5.43"
     }
 
     sourceSets {
