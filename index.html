@@ -5085,7 +5085,7 @@
             <span style="font-weight:800; color:#1e3a8a;" data-i18n="app_info_title">डेवलपर ऑप्शन एवं अपडेट</span>
           </span>
           <span class="ios-value-badge ios-value-blue" style="font-size:11.5px; padding:3px 10px; font-weight:800; border-radius:12px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">
-            APK v5.5.43
+            APK v5.5.44
           </span>
         </div>
         <div style="font-size:12.5px; color:var(--text-muted); display:flex; flex-direction:column; gap:9px; margin-top:6px;">
@@ -5112,7 +5112,7 @@
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(0,0,0,0.05); padding-bottom:6px;">
             <span>एपीके संस्करण (APK Version):</span>
-            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.43 (बिल्ड कोड: 593)</span>
+            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.44 (बिल्ड कोड: 594)</span>
           </div>
           <div id="developerCardCloudDbRow" style="display:none; justify-content:space-between; align-items:center;">
             <span>क्लाउड डेटाबेस:</span>
@@ -5925,7 +5925,7 @@
       </div>
       
       <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px; padding:12px; margin-bottom:12px;">
-        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.43 (बिल्ड कोड: 593)</div>
+        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.44 (बिल्ड कोड: 594)</div>
         <div style="font-size:11.5px; color:#3b82f6;" id="updateModalDate">नवीनतम आधिकारिक रिलीज</div>
       </div>
 
@@ -8185,8 +8185,8 @@
   <!-- Firebase & Application Logic -->
   <script>
     // 1. Application Metadata & Update Configuration
-    let APP_VERSION = "5.5.43";
-    let APP_BUILD_CODE = "593";
+    let APP_VERSION = "5.5.44";
+    let APP_BUILD_CODE = "594";
     try {
       if (window.AndroidApp && typeof window.AndroidApp.getAppVersionName === "function") {
         const nativeVer = window.AndroidApp.getAppVersionName();
@@ -13429,15 +13429,26 @@
       }
 
       const now = new Date();
-      const todayStr = now.toISOString().split('T')[0];
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-      // 1. October Amavasya status (अक्टूबर 2026 - 11/10/26)
+      // Find current/latest Amavasya that has arrived or passed (date <= todayStr)
+      // and the previous Amavasya before it
+      let currentAmavasya = AMAVASYA_LIST[0];
+      let prevAmavasya = AMAVASYA_LIST[0];
+      for (let i = 0; i < AMAVASYA_LIST.length; i++) {
+        if (AMAVASYA_LIST[i].date <= todayStr) {
+          prevAmavasya = i > 0 ? AMAVASYA_LIST[i - 1] : AMAVASYA_LIST[i];
+          currentAmavasya = AMAVASYA_LIST[i];
+        } else {
+          break;
+        }
+      }
+      const currentAmavasyaDate = currentAmavasya.date;
+      const prevAmavasyaDate = prevAmavasya.date;
+
+      // 1. October & November legacy amounts
       const octPaid = (member.octoberAmavasya && member.octoberAmavasya.isPaid !== false) || (member.octoberPaid === true);
       const octAmount = octPaid ? (Number(member.octoberAmavasya?.amount) || 50) : 0;
-
-      // 2. November Amavasya status (कार्तिक दीपावली - 08/11/26)
-      const novAmavasyaDate = "2026-11-08";
-      const hasNovAmavasyaPassed = todayStr > novAmavasyaDate;
       const novPaid = (member.novemberAmavasya && member.novemberAmavasya.isPaid === true);
       const novAmount = novPaid ? (Number(member.novemberAmavasya?.amount) || 100) : 0;
 
@@ -13467,51 +13478,40 @@
         latestPayment = { amount: octAmount || 50, date: member.lastPaymentDate };
       }
 
-      // 3. Status determination:
-      // A. Admin manual toggle switch directly on member object
-      if (typeof member.paidThisAmavasya === "boolean") {
-        if (hasNovAmavasyaPassed) {
-          return {
-            isPaid: member.paidThisAmavasya,
-            lastPayment: latestPayment,
-            total: total > 0 ? total : (member.paidThisAmavasya ? 100 : 0),
-            count: member.paidThisAmavasya ? 1 : 0
-          };
-        } else {
-          return {
-            isPaid: member.paidThisAmavasya,
-            lastPayment: latestPayment,
-            total: total > 0 ? total : 50,
-            count: 1
-          };
-        }
-      }
+      // 2. Automatic Amavasya Cycle Check:
+      // - As soon as Amavasya arrives/passes (todayStr >= currentAmavasyaDate), status is DUE ("बाकी")
+      //   UNLESS the member paid in advance (after prevAmavasyaDate) or on/after currentAmavasyaDate,
+      //   OR admin explicitly marked them paid for this specific Amavasya.
+      let isPaid = false;
 
-      // B. Rule check: "जब अमावस निकल जाए उसके बाद में अगर किसी ने पैसे जमा नहीं किया उसके आगे बाकी लिखो"
-      let isPaid = true;
+      // Check explicit month key (e.g., "2026-12" for "2026-12-08")
+      const currentMonthKey = currentAmavasyaDate.slice(0, 7);
+      const explicitMonthPaid = member.amavasyaPayments && member.amavasyaPayments[currentMonthKey]?.isPaid === true;
 
-      if (hasNovAmavasyaPassed) {
-        // Amavasya has passed! If November is not paid, status becomes "बाकी" (due)
-        if (novPaid || member.paymentStatus === 'paid') {
-          isPaid = true;
-        } else {
-          isPaid = false;
-        }
+      // Check if latest deposit/contribution was made after the previous Amavasya (advance or same-day or after)
+      const latestPayDate = latestPayment && latestPayment.date ? String(latestPayment.date).slice(0, 10) : "";
+      const paidInCurrentCycle = latestPayDate && (latestPayDate > prevAmavasyaDate);
+
+      // Check if admin toggled paid specifically for this Amavasya cycle
+      const adminToggledForCurrent = (typeof member.paidThisAmavasya === "boolean") &&
+        (member.paidForAmavasyaDate === currentAmavasyaDate || !member.paidForAmavasyaDate);
+
+      if (explicitMonthPaid || paidInCurrentCycle) {
+        isPaid = true;
+      } else if (member.paidForAmavasyaDate === currentAmavasyaDate && typeof member.paidThisAmavasya === "boolean") {
+        isPaid = member.paidThisAmavasya;
+      } else if (currentMonthKey === "2026-11" && (novPaid || adminToggledForCurrent)) {
+        isPaid = typeof member.paidThisAmavasya === "boolean" ? member.paidThisAmavasya : novPaid;
       } else {
-        // Amavasya has NOT passed yet (अभी अमावस नहीं निकली है)
-        // Since October Amavasya is paid for all members, they are NOT overdue: status is "जमा"
-        if (member.paymentStatus === 'due' && !octPaid) {
-          isPaid = false;
-        } else {
-          isPaid = true;
-        }
+        isPaid = false;
       }
 
       return {
         isPaid: isPaid,
         lastPayment: latestPayment,
-        total: total,
-        count: isPaid ? 1 : 0
+        total: total > 0 ? total : (isPaid ? 100 : 0),
+        count: isPaid ? 1 : 0,
+        currentAmavasyaDate: currentAmavasyaDate
       };
     }
 
@@ -15223,7 +15223,10 @@
       if (!m) return;
 
       // Update local member object immediately
+      const statusInfo = getMemberPaymentStatus(m);
+      const currentAmavDate = statusInfo.currentAmavasyaDate || new Date().toISOString().slice(0, 10);
       m.paidThisAmavasya = willBePaid;
+      m.paidForAmavasyaDate = currentAmavDate;
       m.paymentStatus = willBePaid ? 'paid' : 'due';
       if (willBePaid) {
         m.lastPaymentDate = new Date().toISOString().slice(0, 10);
@@ -15245,6 +15248,7 @@
       try {
         await db.collection("members").doc(memberId).update({
           paidThisAmavasya: willBePaid,
+          paidForAmavasyaDate: currentAmavDate,
           paymentStatus: willBePaid ? 'paid' : 'due',
           lastPaymentDate: m.lastPaymentDate || null,
           novemberAmavasya: m.novemberAmavasya || { isPaid: willBePaid, status: willBePaid ? 'paid' : 'due', amount: 100 },
