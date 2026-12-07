@@ -5085,7 +5085,7 @@
             <span style="font-weight:800; color:#1e3a8a;" data-i18n="app_info_title">डेवलपर ऑप्शन एवं अपडेट</span>
           </span>
           <span class="ios-value-badge ios-value-blue" style="font-size:11.5px; padding:3px 10px; font-weight:800; border-radius:12px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">
-            APK v5.5.45
+            APK v5.5.46
           </span>
         </div>
         <div style="font-size:12.5px; color:var(--text-muted); display:flex; flex-direction:column; gap:9px; margin-top:6px;">
@@ -5112,7 +5112,7 @@
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(0,0,0,0.05); padding-bottom:6px;">
             <span>एपीके संस्करण (APK Version):</span>
-            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.45 (बिल्ड कोड: 595)</span>
+            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.46 (बिल्ड कोड: 596)</span>
           </div>
           <div id="developerCardCloudDbRow" style="display:none; justify-content:space-between; align-items:center;">
             <span>क्लाउड डेटाबेस:</span>
@@ -5925,7 +5925,7 @@
       </div>
       
       <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px; padding:12px; margin-bottom:12px;">
-        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.45 (बिल्ड कोड: 595)</div>
+        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.46 (बिल्ड कोड: 596)</div>
         <div style="font-size:11.5px; color:#3b82f6;" id="updateModalDate">नवीनतम आधिकारिक रिलीज</div>
       </div>
 
@@ -8185,8 +8185,8 @@
   <!-- Firebase & Application Logic -->
   <script>
     // 1. Application Metadata & Update Configuration
-    let APP_VERSION = "5.5.45";
-    let APP_BUILD_CODE = "595";
+    let APP_VERSION = "5.5.46";
+    let APP_BUILD_CODE = "596";
     try {
       if (window.AndroidApp && typeof window.AndroidApp.getAppVersionName === "function") {
         const nativeVer = window.AndroidApp.getAppVersionName();
@@ -24383,7 +24383,6 @@ Return ONLY pure valid JSON strictly matching this schema (no markdown, no quote
         <label class="ys-lb">राशि (₹)</label><input id="ysRecAmt" type="number" class="ys-in" value="${cur ? cur.amount : mo0.amount}">
         <label class="ys-lb">दिनांक</label><input id="ysRecDate" type="date" class="ys-in" value="${cur && cur.date ? cur.date : new Date().toISOString().slice(0, 10)}">
         <label class="ys-lb">माध्यम</label><select id="ysRecMethod" class="ys-in"><option>PhonePe / UPI</option><option>नकद</option><option>बैंक ट्रांसफर</option></select>
-        <label class="ys-lb">UTR / लेनदेन संख्या (वैकल्पिक)</label><input id="ysRecUtr" class="ys-in" value="${cur && cur.utr ? escapeHtml(cur.utr) : ""}" placeholder="12 अंक">
         <button class="ys-btn" style="width:100%; background:#16a34a; padding:12px;" onclick="ysSaveRecord('${m.id}')">💾 जमा दर्ज करें</button>`);
       const meth = document.getElementById("ysRecMethod"); if (cur && cur.method && meth) meth.value = cur.method;
     }
