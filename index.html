@@ -3737,14 +3737,20 @@
     .pb-sigbox .pb-sig { font-style: italic; font-weight: 800; font-size: 22px; color: #1e3a8a; border-bottom: 1.5px solid #94a3b8; padding-bottom: 4px; }
     .pb-foot { text-align: center; margin-top: 14px; font-size: 11px; color: #64748b; font-weight: 700; }
     @media print {
-      @page { size: A4; margin: 10mm; }
+      @page { size: A4; margin: 7mm; }
       body.pb-printing > *:not(#passbookOverlay) { display: none !important; }
       body.pb-printing #passbookOverlay { display: block !important; position: static !important; background: #fff !important; overflow: visible !important; }
       body.pb-printing #passbookOverlay .pb-bar { display: none !important; }
-      body.pb-printing .pb-sheet { margin: 0 !important; border: 3px double #1e3a8a !important; max-width: none !important; }
+      body.pb-printing .pb-sheet { margin: 0 !important; padding: 10px 12px 12px !important; border: 3px double #1e3a8a !important; max-width: none !important; }
+      body.pb-printing .pb-head { padding: 8px 6px !important; break-inside: avoid; page-break-inside: avoid; }
+      body.pb-printing .pb-meta { margin: 6px 2px !important; }
+      body.pb-printing .pb-sums { margin-bottom: 6px !important; }
+      body.pb-printing .pb-table th, body.pb-printing .pb-table td { padding: 4px 5px !important; font-size: 11px !important; }
+      body.pb-printing .pb-sign { margin-top: 10px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      body.pb-printing .pb-foot { margin-top: 8px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
       body.pb-printing .pb-wm-img { position: fixed; width: 60%; opacity: 0.08; }
       body.pb-printing .pb-wm-txt { position: fixed; }
-      body.pb-printing .pb-table tr { page-break-inside: avoid; }
+      body.pb-printing .pb-table tr { break-inside: avoid; page-break-inside: avoid; }
       body.pb-printing .pb-table thead { display: table-header-group; }
     }
 
@@ -5056,7 +5062,7 @@
             <span style="font-weight:800; color:#1e3a8a;" data-i18n="app_info_title">डेवलपर ऑप्शन एवं अपडेट</span>
           </span>
           <span class="ios-value-badge ios-value-blue" style="font-size:11.5px; padding:3px 10px; font-weight:800; border-radius:12px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">
-            APK v5.5.50
+            APK v5.5.51
           </span>
         </div>
         <div style="font-size:12.5px; color:var(--text-muted); display:flex; flex-direction:column; gap:9px; margin-top:6px;">
@@ -5083,7 +5089,7 @@
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(0,0,0,0.05); padding-bottom:6px;">
             <span>एपीके संस्करण (APK Version):</span>
-            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.50 (बिल्ड कोड: 600)</span>
+            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.51 (बिल्ड कोड: 601)</span>
           </div>
           <div id="developerCardCloudDbRow" style="display:none; justify-content:space-between; align-items:center;">
             <span>क्लाउड डेटाबेस:</span>
@@ -5896,7 +5902,7 @@
       </div>
       
       <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px; padding:12px; margin-bottom:12px;">
-        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.50 (बिल्ड कोड: 600)</div>
+        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.51 (बिल्ड कोड: 601)</div>
         <div style="font-size:11.5px; color:#3b82f6;" id="updateModalDate">नवीनतम आधिकारिक रिलीज</div>
       </div>
 
@@ -8156,8 +8162,8 @@
   <!-- Firebase & Application Logic -->
   <script>
     // 1. Application Metadata & Update Configuration
-    let APP_VERSION = "5.5.50";
-    let APP_BUILD_CODE = "600";
+    let APP_VERSION = "5.5.51";
+    let APP_BUILD_CODE = "601";
     try {
       if (window.AndroidApp && typeof window.AndroidApp.getAppVersionName === "function") {
         const nativeVer = window.AndroidApp.getAppVersionName();
