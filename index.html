@@ -5007,18 +5007,18 @@
         <div class="ios-glass-card" onclick="openContribPaidList('nov')" title="किसने जमा किया देखें" style="cursor:pointer; background:linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(217, 119, 6, 0.04) 100%); border:1.5px solid rgba(245, 158, 11, 0.35); border-radius:16px; padding:12px 10px; text-align:center;">
           <div style="font-size:11px; font-weight:700; color:#b45309; display:flex; align-items:center; justify-content:center; gap:5px; margin-bottom:4px;">
             <i class="fa-solid fa-calendar-check" style="font-size:12px;"></i>
-            <span>इस महीने जमा (नवंबर)</span>
+            <span id="statCurrentMonthLabel">इस महीने जमा</span>
           </div>
           <div id="statCurrentMonthTotal" style="font-size:21px; font-weight:900; color:#d97706; letter-spacing:-0.5px;">₹0</div>
-          <div id="statCurrentMonthSub" style="font-size:10px; color:#92400e; margin-top:2px; font-weight:700;">0 सदस्य जमा • 8 नव॰</div>
+          <div id="statCurrentMonthSub" style="font-size:10px; color:#92400e; margin-top:2px; font-weight:700;">0 सदस्य जमा</div>
           <div style="font-size:10px; color:#b45309; margin-top:3px; font-weight:800;">👆 किसने दिया देखें</div>
         </div>
 
-        <!-- Widget 2: पिछले महीने (अक्टूबर) की जमा राशि -->
+        <!-- Widget 2: पिछले महीने की जमा राशि -->
         <div class="ios-glass-card" onclick="openContribPaidList('oct')" title="किसने जमा किया देखें" style="cursor:pointer; background:linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(5, 150, 105, 0.04) 100%); border:1.5px solid rgba(16, 185, 129, 0.35); border-radius:16px; padding:12px 10px; text-align:center;">
           <div style="font-size:11px; font-weight:700; color:#065f46; display:flex; align-items:center; justify-content:center; gap:5px; margin-bottom:4px;">
             <i class="fa-solid fa-clock-rotate-left" style="font-size:12px;"></i>
-            <span>पिछले माह जमा (अक्टूबर)</span>
+            <span id="statPrevMonthLabel">पिछले माह जमा</span>
           </div>
           <div id="statPrevMonthTotal" style="font-size:21px; font-weight:900; color:#059669; letter-spacing:-0.5px;">₹550</div>
           <div id="statPrevMonthSub" style="font-size:10px; color:#047857; margin-top:2px; font-weight:700;">11 सदस्य पूर्ण जमा ✅</div>
@@ -5075,7 +5075,7 @@
             <span style="font-weight:800; color:#1e3a8a;" data-i18n="app_info_title">डेवलपर ऑप्शन एवं अपडेट</span>
           </span>
           <span class="ios-value-badge ios-value-blue" style="font-size:11.5px; padding:3px 10px; font-weight:800; border-radius:12px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">
-            APK v5.5.53
+            APK v5.5.54
           </span>
         </div>
         <div style="font-size:12.5px; color:var(--text-muted); display:flex; flex-direction:column; gap:9px; margin-top:6px;">
@@ -5102,7 +5102,7 @@
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(0,0,0,0.05); padding-bottom:6px;">
             <span>एपीके संस्करण (APK Version):</span>
-            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.53 (बिल्ड कोड: 603)</span>
+            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.54 (बिल्ड कोड: 604)</span>
           </div>
           <div id="developerCardCloudDbRow" style="display:none; justify-content:space-between; align-items:center;">
             <span>क्लाउड डेटाबेस:</span>
@@ -5915,7 +5915,7 @@
       </div>
       
       <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px; padding:12px; margin-bottom:12px;">
-        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.53 (बिल्ड कोड: 603)</div>
+        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.54 (बिल्ड कोड: 604)</div>
         <div style="font-size:11.5px; color:#3b82f6;" id="updateModalDate">नवीनतम आधिकारिक रिलीज</div>
       </div>
 
@@ -8197,8 +8197,8 @@
   <!-- Firebase & Application Logic -->
   <script>
     // 1. Application Metadata & Update Configuration
-    let APP_VERSION = "5.5.53";
-    let APP_BUILD_CODE = "603";
+    let APP_VERSION = "5.5.54";
+    let APP_BUILD_CODE = "604";
     try {
       if (window.AndroidApp && typeof window.AndroidApp.getAppVersionName === "function") {
         const nativeVer = window.AndroidApp.getAppVersionName();
@@ -15382,7 +15382,19 @@
       let novTotalAmount = 0;
 
       const todayStr = new Date().toISOString().split('T')[0];
-      const hasNovPassed = todayStr > "2026-11-08";
+      // Dynamic current & previous Amavasya months based on todayStr
+      const amavList = (typeof CONTRIB_AMAVASYA_MONTHS !== "undefined" && CONTRIB_AMAVASYA_MONTHS.length) ? CONTRIB_AMAVASYA_MONTHS : [];
+      let currIdx = 0;
+      for (let i = 0; i < amavList.length; i++) {
+        if (amavList[i].date <= todayStr) currIdx = i;
+      }
+      const currMo = amavList[currIdx] || { key: "2026-12", title: "दिसंबर", defaultAmount: 100 };
+      const prevMo = currIdx > 0 ? amavList[currIdx - 1] : null;
+      const monthNamesShort = ["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+      const getMoName = (mo) => mo ? (monthNamesShort[parseInt(mo.key.slice(5, 7), 10) - 1] || mo.key) : "";
+
+      let currPaidCount = 0, currTotalAmount = 0;
+      let prevPaidCount = 0, prevTotalAmount = 0;
 
       // Filter out family members (only core contributing members)
       const eligibleMembers = membersList.filter(m => m.memberCategory !== 'family');
@@ -15390,50 +15402,37 @@
 
       // Calculate totals for core members
       eligibleMembers.forEach(m => {
-        const octRec = ysRec(m, "2026-10");
-        const novRec = ysRec(m, "2026-11");
-        const octIsPaid = !!octRec;
-        const octAmt = octIsPaid ? (Number(octRec.amount) || 50) : 0;
-        const novIsPaid = !!novRec;
-        const novAmt = novIsPaid ? (Number(novRec.amount) || 100) : 0;
-
-        if (octIsPaid) {
-          octPaidCount++;
-          octTotalAmount += octAmt;
+        const currRec = ysRec(m, currMo.key);
+        if (currRec) {
+          currPaidCount++;
+          currTotalAmount += (Number(currRec.amount) || currMo.defaultAmount || 100);
         }
-        if (novIsPaid) {
-          novPaidCount++;
-          novTotalAmount += novAmt;
+        if (prevMo) {
+          const prevRec = ysRec(m, prevMo.key);
+          if (prevRec) {
+            prevPaidCount++;
+            prevTotalAmount += (Number(prevRec.amount) || prevMo.defaultAmount || 100);
+          }
         }
       });
 
-      // Update Top Summary Widgets (टोकरी बार & डोंगल बार)
+      // Update Top Summary Widgets dynamically
+      const statCurrentMonthLabel = document.getElementById("statCurrentMonthLabel");
       const statCurrentMonthTotal = document.getElementById("statCurrentMonthTotal");
       const statCurrentMonthSub = document.getElementById("statCurrentMonthSub");
+      const statPrevMonthLabel = document.getElementById("statPrevMonthLabel");
       const statPrevMonthTotal = document.getElementById("statPrevMonthTotal");
       const statPrevMonthSub = document.getElementById("statPrevMonthSub");
       const totalMembersBadge = document.getElementById("contribTotalMembersBadge");
 
-      if (statCurrentMonthTotal) {
-        statCurrentMonthTotal.innerText = `₹${novTotalAmount.toLocaleString('en-IN')}`;
-      }
-      if (statCurrentMonthSub) {
-        if (hasNovPassed) {
-          statCurrentMonthSub.innerText = `${novPaidCount} / ${totalEligible} सदस्य जमा`;
-        } else {
-          statCurrentMonthSub.innerText = novPaidCount > 0 ? `${novPaidCount} सदस्य जमा • 8 नव॰` : `0 सदस्य जमा • 8 नव॰ आगामी`;
-        }
-      }
+      if (statCurrentMonthLabel) statCurrentMonthLabel.innerText = `इस महीने जमा (${getMoName(currMo)})`;
+      if (statCurrentMonthTotal) statCurrentMonthTotal.innerText = `₹${currTotalAmount.toLocaleString('en-IN')}`;
+      if (statCurrentMonthSub) statCurrentMonthSub.innerText = `${currPaidCount} / ${totalEligible} सदस्य जमा`;
 
-      if (statPrevMonthTotal) {
-        statPrevMonthTotal.innerText = `₹${octTotalAmount.toLocaleString('en-IN')}`;
-      }
-      if (statPrevMonthSub) {
-        statPrevMonthSub.innerText = `${octPaidCount} सदस्य पूर्ण जमा ✅`;
-      }
-      if (totalMembersBadge) {
-        totalMembersBadge.innerText = `${totalEligible} सदस्य सक्रिय ✅`;
-      }
+      if (statPrevMonthLabel) statPrevMonthLabel.innerText = prevMo ? `पिछले माह जमा (${getMoName(prevMo)})` : `पिछले माह जमा`;
+      if (statPrevMonthTotal) statPrevMonthTotal.innerText = `₹${prevTotalAmount.toLocaleString('en-IN')}`;
+      if (statPrevMonthSub) statPrevMonthSub.innerText = `${prevPaidCount} / ${totalEligible} सदस्य जमा ✅`;
+      if (totalMembersBadge) totalMembersBadge.innerText = `${totalEligible} सदस्य सक्रिय ✅`;
 
       // Sort members by designation & name
       const sorted = [...eligibleMembers].sort((a, b) => {
