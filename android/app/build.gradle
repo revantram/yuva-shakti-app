@@ -27,8 +27,8 @@ android {
         applicationId "com.yuvashaktigroup.app"
         minSdk 24
         targetSdk 34
-        versionCode 601
-        versionName "5.5.51"
+        versionCode 602
+        versionName "5.5.52"
     }
 
     sourceSets {
