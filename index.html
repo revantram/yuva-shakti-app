@@ -5075,7 +5075,7 @@
             <span style="font-weight:800; color:#1e3a8a;" data-i18n="app_info_title">डेवलपर ऑप्शन एवं अपडेट</span>
           </span>
           <span class="ios-value-badge ios-value-blue" style="font-size:11.5px; padding:3px 10px; font-weight:800; border-radius:12px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">
-            APK v5.5.59
+            APK v5.5.60
           </span>
         </div>
         <div style="font-size:12.5px; color:var(--text-muted); display:flex; flex-direction:column; gap:9px; margin-top:6px;">
@@ -5102,7 +5102,7 @@
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(0,0,0,0.05); padding-bottom:6px;">
             <span>एपीके संस्करण (APK Version):</span>
-            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.59 (बिल्ड कोड: 609)</span>
+            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.60 (बिल्ड कोड: 610)</span>
           </div>
           <div id="developerCardCloudDbRow" style="display:none; justify-content:space-between; align-items:center;">
             <span>क्लाउड डेटाबेस:</span>
@@ -5915,7 +5915,7 @@
       </div>
       
       <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px; padding:12px; margin-bottom:12px;">
-        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.59 (बिल्ड कोड: 609)</div>
+        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.60 (बिल्ड कोड: 610)</div>
         <div style="font-size:11.5px; color:#3b82f6;" id="updateModalDate">नवीनतम आधिकारिक रिलीज</div>
       </div>
 
@@ -8197,8 +8197,8 @@
   <!-- Firebase & Application Logic -->
   <script>
     // 1. Application Metadata & Update Configuration
-    let APP_VERSION = "5.5.59";
-    let APP_BUILD_CODE = "609";
+    let APP_VERSION = "5.5.60";
+    let APP_BUILD_CODE = "610";
     try {
       if (window.AndroidApp && typeof window.AndroidApp.getAppVersionName === "function") {
         const nativeVer = window.AndroidApp.getAppVersionName();
@@ -13859,10 +13859,8 @@
             </div>
           </div>
           
-          <!-- दाएँ (Right): टॉगल और ऐरो बटन -->
+          <!-- दाएँ (Right): ऐरो बटन -->
           <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-            ${statusBadgeHtml}
-            ${quickReminderBtn}
             ${familyDeleteBtn}
             <div class="ios-chevron-wrap">
               <i class="fa-solid fa-chevron-right"></i>
@@ -15692,8 +15690,8 @@
 
           ${(canFin() || ysIsOwn(m)) ? `
             <div style="padding-top:4px; display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap;">
-              <button onclick="ysOpenHistory('${m.id}')" class="btn-tool" style="font-size:11px; padding:5px 12px; border-radius:8px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; font-weight:700; cursor:pointer;">📜 इतिहास</button>
-              ${canFin() ? `<button onclick="ysOpenRecord('${m.id}')" class="btn-tool" style="font-size:11px; padding:5px 12px; border-radius:8px; background:#f0fdf4; color:#15803d; border:1px solid #86efac; font-weight:700; cursor:pointer;">➕ जमा दर्ज</button>` : ''}
+              <button onclick="ysOpenHistory('${m.id}')" class="btn-tool" style="font-size:11px; padding:5px 10px; border-radius:8px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; font-weight:700; cursor:pointer;">📜 इतिहास</button>
+              ${canFin() ? `<button onclick="openAdminEditContributionModal('${m.id}')" class="btn-tool" style="font-size:11px; padding:5px 10px; border-radius:8px; background:#fffbeb; color:#b45309; border:1px solid #fde68a; font-weight:700; cursor:pointer;">✏️ एडिट</button><button onclick="ysOpenRecord('${m.id}')" class="btn-tool" style="font-size:11px; padding:5px 10px; border-radius:8px; background:#f0fdf4; color:#15803d; border:1px solid #86efac; font-weight:700; cursor:pointer;">➕ जमा दर्ज</button>` : ''}
             </div>
           ` : ''}
         `;
