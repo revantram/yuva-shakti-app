@@ -129,6 +129,23 @@ async function sendToTokens(tokens, title, body, extraData = {}) {
           sound: "default",
         },
       },
+      webpush: {
+        headers: {
+          Urgency: "high",
+        },
+        notification: {
+          title,
+          body,
+          icon: "ic_launcher.png",
+        },
+      },
+      apns: {
+        payload: {
+          aps: {
+            sound: "default",
+          },
+        },
+      },
     });
     console.log(
       `[${extraData.type || "general"}] Batch ${i / chunkSize + 1}: Success=${response.successCount}, Failure=${response.failureCount}`
