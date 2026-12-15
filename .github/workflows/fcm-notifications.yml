@@ -1,0 +1,52 @@
+name: Yuva Shakti FCM Notifications
+
+on:
+  schedule:
+    # 06:30 AM IST = 01:00 AM UTC (आज का सुविचार)
+    - cron: "0 1 * * *"
+    # 08:00 AM IST = 02:30 AM UTC (जन्मदिन और पुण्यतिथि)
+    - cron: "30 2 * * *"
+
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "क्या भेजना है? (suvichar / events / manual)"
+        required: true
+        default: "suvichar"
+        type: choice
+        options:
+          - suvichar
+          - events
+          - manual
+      title:
+        description: "Manual Notification Title (केवल manual के लिए)"
+        required: false
+        default: ""
+      body:
+        description: "Manual Notification Message (केवल manual के लिए)"
+        required: false
+        default: ""
+
+jobs:
+  send-notifications:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install firebase-admin
+
+      - name: Run FCM Notification Script
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          CRON_SCHEDULE: ${{ github.event.schedule }}
+          INPUT_MODE: ${{ github.event.inputs.mode }}
+          MANUAL_TITLE: ${{ github.event.inputs.title }}
+          MANUAL_BODY: ${{ github.event.inputs.body }}
+        run: node scripts/send-fcm.js
