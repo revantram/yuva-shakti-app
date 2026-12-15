@@ -65,11 +65,20 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String consumePendingDeepLink() {
+            String s = getSharedPreferences("fcm_prefs", Context.MODE_PRIVATE).getString("pending_screen", "");
+            if (!s.isEmpty()) {
+                getSharedPreferences("fcm_prefs", Context.MODE_PRIVATE).edit().remove("pending_screen").apply();
+            }
+            return s;
+        }
+
+        @JavascriptInterface
         public String getAppVersionName() {
             try {
                 return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
             } catch (Exception e) {
-                return "5.5.68";
+                return "5.5.69";
             }
         }
 
@@ -82,7 +91,7 @@ public class MainActivity extends Activity {
                     return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
                 }
             } catch (Exception e) {
-                return 618;
+                return 619;
             }
         }
 
@@ -471,6 +480,27 @@ public class MainActivity extends Activity {
 
         // Initialize Firebase Cloud Messaging token & notification channel
         initFcmTokenAndChannel();
+        saveDeepLinkFromIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        saveDeepLinkFromIntent(intent);
+        if (mWebView != null) {
+            mWebView.post(() -> mWebView.evaluateJavascript("if(typeof checkNotificationDeepLink==='function')checkNotificationDeepLink();", null));
+        }
+    }
+
+    private void saveDeepLinkFromIntent(Intent intent) {
+        if (intent != null && intent.hasExtra("screen")) {
+            String screen = intent.getStringExtra("screen");
+            if (screen != null && !screen.trim().isEmpty()) {
+                getSharedPreferences("fcm_prefs", Context.MODE_PRIVATE)
+                    .edit().putString("pending_screen", screen.trim()).apply();
+            }
+        }
     }
 
     private void initFcmTokenAndChannel() {

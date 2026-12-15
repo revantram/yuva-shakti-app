@@ -46,10 +46,12 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
             }
         }
 
-        showFcmNotification(title, body);
+        String screen = remoteMessage.getData() != null ? remoteMessage.getData().get("screen") : "";
+        String type = remoteMessage.getData() != null ? remoteMessage.getData().get("type") : "";
+        showFcmNotification(title, body, screen, type);
     }
 
-    private void showFcmNotification(String title, String body) {
+    private void showFcmNotification(String title, String body, String screen, String type) {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
 
@@ -65,6 +67,8 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
         Intent intent = new Intent(this, MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (screen != null && !screen.isEmpty()) intent.putExtra("screen", screen);
+        if (type != null && !type.isEmpty()) intent.putExtra("type", type);
         int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
             ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
             : PendingIntent.FLAG_UPDATE_CURRENT;

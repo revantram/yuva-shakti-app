@@ -229,6 +229,25 @@ async function main() {
         `आज ${punyaTithis.join(", ")} की पुण्यतिथि है। सादर श्रद्धांजलि।`,
         { type: "punya_tithi", screen: "punya_tithi" }
       );
+      await sleep(2000);
+    }
+
+    // 4. अमावस्या से 1 या 2 दिन पहले का ऑटोमैटिक रिमाइंडर
+    const AMAVASYA_DATES = [
+      "2026-12-08", "2027-01-07", "2027-02-06", "2027-03-07", "2027-04-06",
+      "2027-05-05", "2027-06-04", "2027-07-03", "2027-08-01", "2027-08-31",
+      "2027-09-29", "2027-10-29", "2027-11-27", "2027-12-27"
+    ];
+    const tomorrowYmd = getISTDateParts(new Date(Date.now() + 86400000)).ymd;
+    const dayAfterYmd = getISTDateParts(new Date(Date.now() + 2 * 86400000)).ymd;
+    if (AMAVASYA_DATES.includes(tomorrowYmd) || AMAVASYA_DATES.includes(dayAfterYmd)) {
+      const daysLeft = AMAVASYA_DATES.includes(tomorrowYmd) ? "कल" : "परसों (2 दिन बाद)";
+      await sendToTokens(
+        uniqueTokens,
+        "🌑 अमावस्या अंशदान रिमाइंडर - युवा शक्ति ग्रुप",
+        `${daysLeft} अमावस्या है! सभी सदस्यों से निवेदन है कि अपना मासिक सहयोग अंशदान समय पर जमा करवाएं।`,
+        { type: "amavasya_reminder", screen: "contributions" }
+      );
     }
 
     if (birthdays.length === 0 && punyaTithis.length === 0) {
