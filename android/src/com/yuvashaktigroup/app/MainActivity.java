@@ -60,11 +60,16 @@ public class MainActivity extends Activity {
 
     public class WebAppInterface {
         @JavascriptInterface
+        public String getFcmToken() {
+            return getSharedPreferences("fcm_prefs", Context.MODE_PRIVATE).getString("fcm_token", "");
+        }
+
+        @JavascriptInterface
         public String getAppVersionName() {
             try {
                 return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
             } catch (Exception e) {
-                return "5.5.66";
+                return "5.5.67";
             }
         }
 
@@ -77,7 +82,7 @@ public class MainActivity extends Activity {
                     return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
                 }
             } catch (Exception e) {
-                return 616;
+                return 617;
             }
         }
 
@@ -463,6 +468,34 @@ public class MainActivity extends Activity {
 
         // Load the local HTML file from assets
         mWebView.loadUrl("file:///android_asset/index.html");
+
+        // Initialize Firebase Cloud Messaging token & notification channel
+        initFcmTokenAndChannel();
+    }
+
+    private void initFcmTokenAndChannel() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) {
+                    android.app.NotificationChannel ch = new android.app.NotificationChannel(
+                        "yuva_shakti_alerts",
+                        "Yuva Shakti Alerts",
+                        android.app.NotificationManager.IMPORTANCE_HIGH
+                    );
+                    nm.createNotificationChannel(ch);
+                }
+            }
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful() && task.getResult() != null) {
+                        String token = task.getResult().trim();
+                        getSharedPreferences("fcm_prefs", Context.MODE_PRIVATE)
+                            .edit().putString("fcm_token", token).apply();
+                    }
+                });
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("daily_updates");
+        } catch (Exception ignored) {}
     }
 
     public boolean handleExternalSchemeOrUrl(WebView view, String url) {

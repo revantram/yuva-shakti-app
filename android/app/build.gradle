@@ -27,8 +27,8 @@ android {
         applicationId "com.yuvashaktigroup.app"
         minSdk 24
         targetSdk 34
-        versionCode 616
-        versionName "5.5.66"
+        versionCode 617
+        versionName "5.5.67"
     }
 
     sourceSets {
@@ -114,5 +114,6 @@ tasks.register('syncWebAssets') {
 preBuild.dependsOn syncWebAssets
 
 dependencies {
-    // Pure native Android SDK without external dependencies
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-messaging'
 }
