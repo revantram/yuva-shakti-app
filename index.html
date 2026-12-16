@@ -5104,7 +5104,7 @@
             <span style="font-weight:800; color:#1e3a8a;" data-i18n="app_info_title">डेवलपर ऑप्शन एवं अपडेट</span>
           </span>
           <span class="ios-value-badge ios-value-blue" style="font-size:11.5px; padding:3px 10px; font-weight:800; border-radius:12px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">
-            APK v5.5.69
+            APK v5.5.70
           </span>
         </div>
         <div style="font-size:12.5px; color:var(--text-muted); display:flex; flex-direction:column; gap:9px; margin-top:6px;">
@@ -5131,7 +5131,7 @@
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(0,0,0,0.05); padding-bottom:6px;">
             <span>एपीके संस्करण (APK Version):</span>
-            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.69 (बिल्ड कोड: 619)</span>
+            <span style="background:linear-gradient(135deg, #1e3a8a, #0284c7); color:white; padding:3px 10px; border-radius:6px; font-weight:800; font-size:11.5px; letter-spacing:0.3px;">v5.5.70 (बिल्ड कोड: 620)</span>
           </div>
           <div id="developerCardCloudDbRow" style="display:none; justify-content:space-between; align-items:center;">
             <span>क्लाउड डेटाबेस:</span>
@@ -5283,6 +5283,23 @@
             </div>
             <div class="settings-item-right">
               <span class="ios-value-badge ios-value-orange">APK शेयर</span>
+              <i class="fa-solid fa-chevron-right ios-chevron"></i>
+            </div>
+          </div>
+
+          <!-- iOS / iPhone ऐप लिंक शेयर करें -->
+          <div class="settings-list-item" onclick="shareIosAppLink()" style="padding:10px 4px; border-bottom:1px solid var(--border-color); cursor:pointer;">
+            <div class="settings-item-left">
+              <div class="ios-icon-tile" style="width:32px; height:32px; font-size:15px; border-radius:9px; background:linear-gradient(135deg, #0f172a, #334155); color:white; display:flex; align-items:center; justify-content:center;">
+                <i class="fa-brands fa-apple"></i>
+              </div>
+              <div>
+                <div style="font-weight:800; font-size:14px; color:var(--text-main);">iOS / iPhone ऐप लिंक शेयर करें</div>
+                <div style="font-size:11px; color:var(--text-muted);">iPhone यूज़र्स के लिए वेब ऐप लिंक बनाएं व भेजें</div>
+              </div>
+            </div>
+            <div class="settings-item-right">
+              <span class="ios-value-badge ios-value-blue">लिंक शेयर</span>
               <i class="fa-solid fa-chevron-right ios-chevron"></i>
             </div>
           </div>
@@ -5944,7 +5961,7 @@
       </div>
       
       <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px; padding:12px; margin-bottom:12px;">
-        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.69 (बिल्ड कोड: 619)</div>
+        <div style="font-size:13.5px; font-weight:800; color:#1e40af;" id="updateModalVersion">संस्करण: v5.5.70 (बिल्ड कोड: 620)</div>
         <div style="font-size:11.5px; color:#3b82f6;" id="updateModalDate">नवीनतम आधिकारिक रिलीज</div>
       </div>
 
@@ -8226,8 +8243,8 @@
   <!-- Firebase & Application Logic -->
   <script>
     // 1. Application Metadata & Update Configuration
-    let APP_VERSION = "5.5.69";
-    let APP_BUILD_CODE = "619";
+    let APP_VERSION = "5.5.70";
+    let APP_BUILD_CODE = "620";
     try {
       if (window.AndroidApp && typeof window.AndroidApp.getAppVersionName === "function") {
         const nativeVer = window.AndroidApp.getAppVersionName();
@@ -24590,6 +24607,25 @@ Return ONLY pure valid JSON strictly matching this schema (no markdown, no quote
       } catch (e) {}
     }
     window.checkNotificationDeepLink = checkNotificationDeepLink;
+    function shareIosAppLink() {
+      const iosUrl = "https://revantram.github.io/yuva-shakti-app/";
+      const msg = `🚩 *युवा शक्ति ग्रुप (भाटी परिवार • कुचेरा)* 🚩\n\n` +
+        `🍎 *iPhone / iOS यूज़र्स के लिए ऐप लिंक:*\n${iosUrl}\n\n` +
+        `📲 *इंस्टॉल करने का तरीका:*\n` +
+        `1. ऊपर दिए गए लिंक को *Safari* में खोलें।\n` +
+        `2. नीचे *Share (↑)* बटन दबाएं और *Add to Home Screen* चुनें।\n` +
+        `3. अब यह ऐप आपके iPhone पर सीधे ऐप की तरह चलेगा! 🙏`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(iosUrl).catch(() => {});
+      }
+      if (typeof openWhatsAppUrl === "function") {
+        openWhatsAppUrl(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`);
+      } else {
+        shareCustomText(msg, "iOS ऐप लिंक शेयर करें");
+      }
+    }
+    window.shareIosAppLink = shareIosAppLink;
+
     setTimeout(checkNotificationDeepLink, 1500);
 
     setInterval(ysCheckReminders, 60000);
