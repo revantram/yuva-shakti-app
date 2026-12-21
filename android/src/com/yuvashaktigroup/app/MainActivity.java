@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
             try {
                 return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
             } catch (Exception e) {
-                return "5.5.70";
+                return "5.5.71";
             }
         }
 
@@ -91,7 +91,7 @@ public class MainActivity extends Activity {
                     return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
                 }
             } catch (Exception e) {
-                return 620;
+                return 621;
             }
         }
 
